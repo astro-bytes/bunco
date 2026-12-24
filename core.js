@@ -373,6 +373,38 @@ function drawShell(s, { title, undo, rules = true, sheet = false }) {
   return !lobby && !editing;
 }
 
+// ---- Score sheets ----
+// A grid with a column for each player or team. Totals sit right under the names, the leader's total is
+// gold, and your own column is shaded all the way down.
+function sheetGrid(corner, heads, rows) {
+  const table = $('sheetTable');
+  const line = (label, cells, cls) => {
+    const tr = el('tr', null, cls); tr.append(el('th', label));
+    cells.forEach((c, i) => { const td = el('td', null, `${heads[i].me ? 'me ' : ''}${c.mark || ''}`), v = el('span', c.text, 'v'); td.append(v); if (c.sub) td.append(el('small', c.sub)); tr.append(td); });
+    return tr;
+  };
+  const names = el('tr', null, 'names'); names.append(el('th', corner));
+  for (const h of heads) { const th = el('th', null, h.me ? 'me' : ''); th.append(el('span', h.name)); names.append(th); }
+  table.className = heads.length > 6 ? 'grid tight' : 'grid';
+  table.style.setProperty('--total', heads.length > 6 ? '13px' : heads.length > 4 ? '17px' : '20px');
+  table.replaceChildren(names, line('Total', heads.map(h => ({ text: h.total, mark: h.lead ? 'lead' : '' })), 'total'), ...rows.map(r => {
+    if (!r.cells) { const tr = el('tr', null, 'section'), th = el('th', r.label); th.colSpan = heads.length + 1; tr.append(th); return tr; }
+    return line(r.label, r.cells, r.cls);
+  }));
+  // Names stay level if each word fits, a little smaller if they must, and only turn sideways as a last resort.
+  const spans = [...names.querySelectorAll('span')];
+  for (let size = 15; size >= 11; size--) { table.style.setProperty('--name', size + 'px'); if (spans.every(x => x.scrollWidth <= x.parentElement.clientWidth - 3)) return; }
+  table.classList.add('side');
+}
+addEventListener('resize', () => { if ($('sheet')?.open) drawSheet(); });
+// Cards above the grid, for games where a ranking says more than a table.
+function sheetCards(items, title) {
+  let ul = $('sheetCards');
+  if (!ul) { ul = el('ul', null, 'ladder'); ul.id = 'sheetCards'; $('sheetTable').before(ul); }
+  ul.replaceChildren(...items);
+  if (title && !$('sheetHead')) { const h = el('h2', title); h.id = 'sheetHead'; $('sheetTable').before(h); }
+}
+
 const myName = () => { const n = $('name').value.trim(); if (n) store.set(APP.key + '-name', n); return n; };
 $('joinForm').onsubmit = e => {
   e.preventDefault();

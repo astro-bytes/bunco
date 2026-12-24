@@ -231,13 +231,17 @@ function render() {
 
 // ---- Standings, rules and setup ----
 function drawSheet() {
-  const s = state, head = el('tr'); head.append(...['', 'Wins', 'Losses', 'Buncos', 'Points'].map(x => el('th', x)));
-  $('sheetTitle').textContent = 'Standings';
-  $('sheetTable').replaceChildren(head, ...[...s.players].sort((a, b) => b.wins - a.wins || b.buncos - a.buncos || b.points - a.points).map(p => {
-    const tr = el('tr'); tr.append(el('th', nameOf(s, p)), ...['wins', 'losses', 'buncos', 'points'].map(k => el('td', p[k]))); return tr;
+  const s = state, better = (a, b) => b.wins - a.wins || b.buncos - a.buncos, ps = [...s.players].sort((a, b) => better(a, b) || b.points - a.points);
+  $('sheetTitle').textContent = 'Standings'; $('sheetTable').hidden = true;
+  sheetCards(ps.map(p => {
+    // People who are level share a place, the same way winners are picked.
+    const place = ps.findIndex(x => !better(x, p)) + 1, li = el('li', null, `${place === 1 && ps[0].wins ? 'lead ' : ''}${p.id === s.me ? 'me' : ''}`), top = el('div', null, 'top');
+    top.append(el('span', place, 'rank'), el('b', nameOf(s, p)), el('span', plural(p.wins, 'win'), 'pts'));
+    li.append(top, el('div', `${p.losses} ${p.losses === 1 ? 'loss' : 'losses'}, ${plural(p.buncos, 'Bunco')}, ${plural(p.points, 'point')}`, 'sub under'));
+    return li;
   }));
 }
-$('openSheet').onclick = () => { drawSheet(); openPanel('sheet'); };
+$('openSheet').onclick = () => { openPanel('sheet'); drawSheet(); };   // open first, so names can be measured
 
 function drawRules() {
   const s = state, r = ruleWriter(), tables = s.tables.length || s.slots / 2, ghosts = tables * 4 - s.players.length;
