@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#a3195b">
+<title>Bunco</title>
+<meta name="author" content="Astrobytes">
+<meta name="description" content="Run a Bunco night from your phones: live table scores, a bell when the head table hits 21, and automatic seats and partners every round.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bunco">
+<meta property="og:title" content="Bunco">
+<meta property="og:description" content="Run a Bunco night from your phones: live table scores, a bell when the head table hits 21, and automatic seats and partners every round.">
+<meta property="og:image" content="https://astro-bytes.github.io/bunco/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A bell over three dice beside the words Bunco">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bunco">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--main:#a3195b;--deep:#740f40;--gold:#ffd84d;--ink:#36051d;--soft:#ffd9e8}
+.stats{align-items:center;margin-top:0}
+.stats .side b{font-size:46px;line-height:1}
+#target .die{display:inline-grid;grid-template:repeat(3,14px)/repeat(3,14px);gap:4px;background:#fff;color:var(--ink);border-radius:18px;padding:12px}
+#target i{width:14px;height:14px;border-radius:50%;background:currentColor}
+#rolling{text-align:center;font-weight:700;margin:6px 0}
+#rolling.alert{background:var(--gold);color:var(--ink);border-radius:12px;padding:8px 10px}
+.rolls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rolls button{min-height:64px;padding:4px;border-radius:14px;font-size:24px;line-height:1.1}
+.rolls small{display:block;font-size:14px;font-weight:600;line-height:1.15}
+.rolls .bunco{grid-column:1/-1;font-size:26px;min-height:62px}
+.rolls .bunco small{display:inline;margin-left:6px;font-size:16px}
+.finish{margin-top:8px}
+.finish button+button{margin-top:0}
+#seatCard{background:var(--gold);color:var(--ink);border-radius:20px;padding:18px;text-align:center;margin-bottom:10px}
+#seatCard h2{font-size:32px;line-height:1.1;margin:0 0 8px}
+#seatCard p{margin:0;font-size:18px}
+#awards{display:grid;gap:6px;margin-bottom:10px}
+.award{background:var(--deep);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.award:first-child{background:var(--gold);color:var(--ink)}
+.award span{font-size:15px;flex:none}
+.award b{text-align:right;overflow-wrap:anywhere}
+.tab{grid-column:1/-1;background:var(--deep);border-radius:14px;padding:8px 12px;font-size:16px;line-height:1.3}
+.tab.mine{box-shadow:inset 0 0 0 2px #fff}
+.tab .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tab .top b{font-size:17px}
+.tab .pair{display:flex;justify-content:space-between;gap:10px}
+.tab .pair b{font-size:20px}
+.tab .pair.lead{color:var(--gold)}
+.tab button{width:auto;min-height:40px;padding:0 12px;border-radius:10px;font-size:15px}
+.duo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+.duo>div{display:grid;gap:4px;align-content:start}
+.tab .person{width:100%;background:var(--main);color:#fff;text-align:left;font-weight:600;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 8px;min-height:44px;padding:5px 12px;line-height:1.2;overflow-wrap:anywhere}
+.tab .person:disabled{color:var(--soft)}
+.tab .person[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.tab .wide{width:100%}
+.tab .plain{padding:4px 0}
+#standings{width:100%;border-collapse:collapse}
+#standings th,#standings td{font-size:16px;white-space:nowrap;padding:6px 4px;text-align:right}
+#standings th:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;width:99%}
+.duo>div,.plain,.pair span,#seatText,.finish button{min-width:0;overflow-wrap:anywhere}
+#sheetTable th:first-child{overflow-wrap:anywhere;white-space:normal}
+#sheetTable th,#sheetTable td{font-size:15px;padding:7px 4px}
+</style>
+</head>
+<body>
+<div id="offline" hidden><span id="offlineText" role="status"></span><button id="reconnect">Reconnect</button></div>
+<main>
+  <section id="home">
+    <h1>Bunco</h1>
+    <p>Live scores for every table, a bell at 21, and new seats and partners every round.</p>
+    <button id="resume" class="gold" hidden>Resume your game</button>
+    <button id="rejoin" class="gold" hidden></button>
+    <label for="name">Your name</label>
+    <input id="name" maxlength="16" autocomplete="nickname">
+    <form id="joinForm">
+      <label for="joinCode">Game code</label>
+      <div class="row">
+        <input id="joinCode" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <button class="gold">Join game</button>
+      </div>
+    </form>
+    <form id="createForm" class="box">
+      <h2 style="margin-top:0">Or start a new game</h2>
+      <p style="margin:0">You'll be the host and pick the setup next. You can play too. The game runs on this phone, so keep this page open.</p>
+      <button style="margin-top:16px">Create game</button>
+    </form>
+    <div class="links"><button class="link openHelp">How to host and play</button><button id="openHistory" class="link" hidden>Past games</button></div>
+    <footer>
+      <p>Made by Astrobytes</p>
+      <p>&copy; 2026 Astrobytes. All rights reserved.</p>
+      <nav aria-label="Legal"><a href="terms.html">Terms and Conditions</a><a href="privacy.html">Privacy Policy</a></nav>
+    </footer>
+  </section>
+
+  <section id="history" hidden>
+    <div class="bar"><button id="closeHistory" aria-label="Close past games">✕</button><h1>Past games</h1></div>
+    <div id="pastList"></div>
+    <p style="margin-top:14px;color:var(--soft)">Saved only on this phone, in this browser. Up to 30 games are kept.</p>
+  </section>
+
+  <header id="bar" hidden>
+    <button id="leave" aria-label="Leave game">✕</button>
+    <h1 id="title"></h1>
+    <button id="undo">Undo</button>
+  </header>
+
+  <section id="lobby" hidden>
+    <div id="invite" class="box">
+      <div id="qr"></div>
+      <div><p>To join, scan this or go to <b id="addr"></b></p><div id="code"></div></div>
+    </div>
+    <div class="row"><button id="share">Share invite</button><button id="start" class="gold">Start game</button></div>
+    <p id="setupLine"></p>
+    <button id="openSetup" class="link">Change setup</button>
+    <p id="lobbyWait" style="margin-top:12px">Waiting for the host to start.</p>
+    <button id="shuffle" class="link">Shuffle seats</button>
+  </section>
+
+  <section id="game" hidden>
+    <div id="awards"></div>
+    <div id="seatCard"><h2 id="seatTitle"></h2><p id="seatText"></p></div>
+    <button id="begin" class="gold" style="min-height:60px;font-size:20px"></button>
+    <p id="beginWait" style="text-align:center;margin:0">Waiting for the host to start the round.</p>
+    <div id="myTable"></div>
+    <button id="finish" class="link">Finish the round for everyone</button>
+    <div id="endButtons" class="row"><button id="again" class="gold">Play again</button><button id="save">Save scores</button></div>
+  </section>
+
+  <section id="table" hidden>
+    <div class="listHead"><h2 id="listTitle">Players</h2><span id="tally"></span></div>
+    <ol id="players"></ol>
+    <p id="editHint" style="margin-top:10px" hidden>Tap two people to swap their seats. To take someone out, tap their name, then Remove.</p>
+
+    <form id="addForm" hidden>
+      <label for="addName">Add someone without a phone</label>
+      <div class="row"><input id="addName" maxlength="16" autocomplete="off" placeholder="Their name"><button>Add</button></div>
+      <p style="margin-top:8px">They'll join at the next round. Anyone at their table can enter their rolls.</p>
+    </form>
+    <button id="done" class="gold" hidden>Done</button>
+    <div class="links">
+      <button id="edit" class="link">Players</button>
+      <button id="openSheet" class="link">Score sheet</button>
+      <button id="openRules" class="link">Rules</button>
+      <button class="link openHelp">Help</button>
+    </div>
+    <p id="gameCode">Join code <b></b></p>
+  </section>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="helpTitle">How to play</h1></div>
+  <h2>If you're hosting</h2>
+  <ol>
+    <li>Type your name and tap <b>Create game</b>.</li>
+    <li>Tap <b>Change setup</b> to pick the number of sets, how rolls are entered and who picks seats.</li>
+    <li>Show people the QR code, or share the joining steps below.</li>
+    <li>Tap a name to move someone, or tap <b>Shuffle seats</b>.</li>
+    <li>Tap <b>Start game</b>, let everyone sit down, then tap <b>Start round</b>.</li>
+    <li>If a table has no phone, tap <b>Score</b> next to that table and enter its rolls yourself.</li>
+    <li>After the bell, wait for each table to finish, or tap <b>Finish the round for everyone</b>.</li>
+  </ol>
+  <p>The game runs on your phone, so keep this page open and your phone charged. If it closes, open the site again and tap <b>Resume your game</b>.</p>
+  <h2>If you're joining</h2>
+  <ol>
+    <li>Get on the same Wi-Fi as the host.</li>
+    <li>Scan the host's QR code or open their link.</li>
+    <li>Type your name and tap <b>Join game</b>. If your phone asks about local network access, tap <b>Allow</b>.</li>
+  </ol>
+  <button id="shareSteps" class="gold">Share joining steps</button>
+  <h2>Playing</h2>
+  <ol>
+    <li>Your phone shows your table and partner. Partners sit across from each other.</li>
+    <li>Roll three real dice, trying for the number on screen, then tap what you got. Keep rolling until you score nothing.</li>
+    <li>When the head table reaches 21, every phone rings. Finish the roll you're on, then tap <b>Our table is done</b>.</li>
+    <li>Winners move up a table and everyone gets a new partner. Your phone shows you where to go.</li>
+  </ol>
+  <p>Once you're in a game, tap <b>Rules</b> for a quick guide to the setup your host picked.</p>
+</dialog>
+<dialog id="rules" aria-labelledby="rulesTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="rulesTitle">Rules</h1></div>
+  <div id="rulesBody"></div>
+</dialog>
+<dialog id="setup" aria-labelledby="setupTitle">
+  <div class="bar"><button aria-label="Close without saving">✕</button><h1 id="setupTitle">Setup</h1></div>
+  <form id="setupForm">
+    <label for="sets">Sets</label>
+    <select id="sets"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+    <p style="margin:6px 0 0;color:var(--soft)">Each set is six rounds: ones, twos, threes, and so on.</p>
+    <label for="scoring">Entering rolls</label>
+    <select id="scoring"><option value="table">One phone per table</option><option value="each">Everyone enters their own</option></select>
+    <p id="scoringAbout" style="margin:6px 0 0;color:var(--soft)"></p>
+    <label for="pickBy">Who picks seats</label>
+    <select id="pickBy"><option value="shuffle">App picks</option><option value="self">Players pick</option><option value="host">Host picks</option></select>
+    <button class="gold" style="margin-top:14px">Use this setup</button>
+  </form>
+</dialog>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="sheetTitle">Score sheet</h1></div>
+  <table id="sheetTable"></table>
+
+</dialog>
+<dialog id="other" aria-labelledby="otherTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="otherTitle"></h1></div>
+  <div id="otherTable" style="margin-top:8px"></div>
+  <button id="otherUndo" style="margin-top:12px">Undo this table's last roll</button>
+</dialog>
+<div id="err" role="alert" hidden></div>
+
+<script src="qrcode.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="game.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
