@@ -207,10 +207,11 @@ function home(code) {
   $('home').hidden = false;
   const unfinished = savedGame();
   $('resume').hidden = !unfinished;
+  if (unfinished) $('resume').textContent = `Resume your game (${unfinished.code})`;
   $('openHistory').hidden = !pastGames().some(inHistory);
   const last = lastSeat();
   $('rejoin').hidden = !last;
-  if (last) $('rejoin').textContent = `Rejoin as ${last.name}`;
+  if (last) $('rejoin').textContent = `Rejoin ${last.code} as ${last.name}`;
   if (code) $('joinCode').value = code;
 }
 
