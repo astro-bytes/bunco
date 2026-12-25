@@ -80,6 +80,7 @@ function fromGuest(conn, msg) {
   try {
     if (msg.type === 'join' || msg.type === 'resume') {
       if (guest) return;
+      if (msg.type === 'join') freeSeat(msg.name);
       const player = msg.type === 'join' ? Game.join(room, msg.name) : room.players.find(p => p.token === msg.token && p.id !== room.host);
       if (!player) return tell(conn, { type: 'gone' });
       for (const [other, g] of guests) if (g.token === player.token) { guests.delete(other); other.close(); }
@@ -97,6 +98,12 @@ function fromGuest(conn, msg) {
     if (!(err instanceof Game.GameError)) console.error(err);
     tell(conn, { type: 'error', text: err instanceof Game.GameError ? err.message : 'Something went wrong.' });
   }
+}
+
+// Someone back on another tab or phone, while the old one sits asleep: let go of the old one so the name is free.
+function freeSeat(name) {
+  const same = n => String(n || '').replace(/\s+/g, ' ').trim().toLowerCase(), who = room.players.find(p => same(p.name) === same(name));
+  for (const [conn, g] of guests) if (who && g.token === who.token && Date.now() - g.heard > BEAT + 1500) { dropGuest(conn); conn.close(); }
 }
 
 function dropGuest(conn) {
@@ -119,10 +126,10 @@ function update() {
 }
 
 // --- Guest ---
-function joinGame(code, hello) {
+function joinGame(code, hello, name) {
   disconnect();
   room = null;
-  joining = { code, hello };
+  joining = { code, hello, name };
   setStatus('Connecting…');
   // A first-time join gives up with a message. Someone with a seat keeps trying.
   if (hello.type === 'join') joinTimer = setTimeout(() => {
@@ -173,10 +180,15 @@ function fromHost(msg) {
   else if (msg.type === 'error') {
     if (!seat) home(joining.code);
     showError(msg.text);
+  } else if (msg.type === 'gone' && !seat && joining.name) {
+    // The host took this seat out of the game. Join again under the same name.
+    store.del(APP.key + '-' + joining.code);
+    joining.hello = { type: 'join', name: joining.name }; joining.name = null;
+    link.send(joining.hello);
   } else if (msg.type === 'gone') {
     const code = joining.code;
     store.del(APP.key + '-' + code); home(code);
-    showError("You're no longer in that game.");
+    showError("You're not in that game anymore. Tap Join game to get back in.");
   }
 }
 
@@ -414,7 +426,7 @@ $('joinForm').onsubmit = e => {
   // Typing the name and code you already had puts you back in your own seat.
   const last = lastSeat();
   const mine = last && last.code === code && last.name.toLowerCase() === name.toLowerCase();
-  joinGame(code, mine ? { type: 'resume', token: last.token } : { type: 'join', name });
+  joinGame(code, mine ? { type: 'resume', token: last.token } : { type: 'join', name }, name);
 };
 $('createForm').onsubmit = e => {
   e.preventDefault();
@@ -423,7 +435,7 @@ $('createForm').onsubmit = e => {
   navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear saved games
   hostGame(Game.create(name));
 };
-$('rejoin').onclick = () => { const last = lastSeat(); if (last) joinGame(last.code, { type: 'resume', token: last.token }); };
+$('rejoin').onclick = () => { const last = lastSeat(); if (last) joinGame(last.code, { type: 'resume', token: last.token }, last.name); };
 $('reconnect').onclick = () => {
   if (room) openHostPeer();
   else if (joining) { setStatus('Connecting…'); dial(); }

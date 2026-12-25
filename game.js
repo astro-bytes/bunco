@@ -1,3 +1,4 @@
+const VERSION = '7, Dec 24, 2026';   // set when publishing
 // Rules, seating and scoring. This runs on the host's phone, which is the only copy of the game that counts.
 const Game = (() => {
 const MAX_PLAYERS = 40, ROUNDS = 6, GOAL = 21, BUNCO = 21, TRIPLE = 5;
@@ -29,9 +30,10 @@ function join(room, rawName, noPhone = false) {
   const name = String(rawName || '').replace(/\s+/g, ' ').trim().slice(0, 16);
   need(name, 'Enter your name first.');
   const twin = room.players.find(p => same(p.name, name));
-  // Someone whose phone lost its place can get back in by typing the same name.
-  if (twin && !noPhone && !twin.online && twin.id !== room.host) { twin.token = newId(); return twin; }
-  need(!twin, 'Someone already has that name.');
+  // Someone whose phone lost its place, or who was playing without one, can get in by typing the same name.
+  if (twin && !noPhone && (twin.noPhone || !twin.online) && twin.id !== room.host) { twin.noPhone = false; twin.token = newId(); return twin; }
+  need(!twin || !noPhone, `${twin?.name} is already in the game. They can get back in on their own phone.`);
+  need(!twin, `${twin?.name} is already playing. If that's you, close your other tab and try again. If not, pick another name.`);
   need(room.players.length < MAX_PLAYERS, 'This game is full.');
   need(room.phase !== 'over', 'This game is over. Join the next one.');
   const player = { id: newId(), token: newId(), name, online: true, noPhone, slot: null, wins: 0, losses: 0, buncos: 0, points: 0 };
