@@ -90,10 +90,9 @@
         <button class="gold">Join game</button>
       </div>
     </form>
-    <form id="createForm" class="box">
-      <h2 style="margin-top:0">Or start a new game</h2>
-      <p style="margin:0">You'll be the host and pick the setup next. You can play too. The game runs on this phone, so keep this page open.</p>
-      <button style="margin-top:16px">Create game</button>
+    <form id="createForm">
+      <button>Create game</button>
+      <p class="tip">Hosting? Keep this page open while you play.</p>
     </form>
     <div class="links"><button class="link openHelp">How to host and play</button><button id="openHistory" class="link" hidden>Past games</button></div>
     <details class="about">
@@ -113,7 +112,7 @@
   <section id="history" hidden>
     <div class="bar"><button id="closeHistory" aria-label="Close past games">✕</button><h1>Past games</h1></div>
     <div id="pastList"></div>
-    <p style="margin-top:14px;color:var(--soft)">Saved only on this phone, in this browser. Up to 30 games are kept.</p>
+    <p style="margin-top:14px;color:var(--soft)">Saved only on this phone.</p>
   </section>
 
   <header id="bar" hidden>
@@ -125,7 +124,7 @@
   <section id="lobby" hidden>
     <div id="invite" class="box">
       <div id="qr"></div>
-      <div><p>To join, scan this or go to <b id="addr"></b></p><div id="code"></div></div>
+      <div><p>Scan or go to <b id="addr"></b></p><div id="code"></div></div>
     </div>
     <div class="row"><button id="share">Share invite</button><button id="start" class="gold">Start game</button></div>
     <p id="setupLine"></p>
@@ -147,12 +146,11 @@
   <section id="table" hidden>
     <div class="listHead"><h2 id="listTitle">Players</h2><span id="tally"></span></div>
     <ol id="players"></ol>
-    <p id="editHint" style="margin-top:10px" hidden>Tap two people to swap their seats. To take someone out, tap their name, then Remove.</p>
+    <p id="editHint" style="margin-top:10px" hidden>Tap two people to swap them.</p>
 
     <form id="addForm" hidden>
       <label for="addName">Add someone without a phone</label>
       <div class="row"><input id="addName" maxlength="16" autocomplete="off" placeholder="Their name"><button>Add</button></div>
-      <p style="margin-top:8px">They'll join at the next round. Anyone at their table can enter their rolls.</p>
     </form>
     <button id="done" class="gold" hidden>Done</button>
     <div class="links">
@@ -202,7 +200,7 @@
   <form id="setupForm">
     <label for="sets">Sets</label>
     <select id="sets"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
-    <p style="margin:6px 0 0;color:var(--soft)">Each set is six rounds: ones, twos, threes, and so on.</p>
+    <p style="margin:6px 0 0;color:var(--soft)">Each set is six rounds.</p>
     <label for="scoring">Entering rolls</label>
     <select id="scoring"><option value="table">One phone per table</option><option value="each">Everyone enters their own</option></select>
     <p id="scoringAbout" style="margin:6px 0 0;color:var(--soft)"></p>
