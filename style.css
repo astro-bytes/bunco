@@ -176,3 +176,11 @@ dialog .ladder li{margin:0;background:var(--deep);border-radius:14px;padding:9px
 #sheetTable.grid .total th{font-size:14px;font-weight:600}
 #sheetTable.grid .total td .v{font-size:var(--total,20px)}
 .stops b{flex:none}
+/* iPhones blur whatever sits under the clock. A solid strip pinned to the top keeps the title bar clear. */
+#cap{position:fixed;top:0;left:0;right:0;height:14px;background:var(--main);z-index:1}
+main{padding-top:18px}
+dialog{padding-top:18px}
+#bar h1,.bar h1{font-size:21px}
+.bar button[aria-label^="Close"],#leave{font-size:0;display:flex;align-items:center;justify-content:center}
+.bar button[aria-label^="Close"]::before,#leave::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%223.6%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M4 4l16 16M20 4L4 20%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%223.6%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M4 4l16 16M20 4L4 20%22/%3E%3C/svg%3E") center/contain no-repeat}
+#back:not([aria-label="Close"]){font-size:36px;line-height:1}
