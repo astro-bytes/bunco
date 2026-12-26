@@ -218,7 +218,7 @@ function render() {
   if ($('other').open) { if (live(s) && s.tables[watching]) drawOther(); else $('other').close(); }
   $('shuffle').hidden = !(host && s.phase === 'lobby');
   const mine = live(s) && s.seated != null, undo = live(s) ? mine && s.tables[s.seated].rolls > 0 : host && s.canUndo;
-  if (!drawShell(s, { title: over ? 'Bunco night' : `Set ${s.set}: ${NUMBERS[s.target]}`, undo, sheet: s.round > 0 })) return;
+  if (!drawShell(s, { title: over || !s.target ? 'Bunco night' : NUMBERS[s.target][0].toUpperCase() + NUMBERS[s.target].slice(1), sub: over || !s.target ? '' : `Set ${s.set}`, undo, sheet: s.round > 0 })) return;
   $('openSheet').textContent = 'Standings';
   $('awards').hidden = !over; if (over) drawAwards(s);
   const between = s.phase === 'between' || (live(s) && s.seated == null);
