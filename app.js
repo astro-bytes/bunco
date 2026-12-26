@@ -94,8 +94,8 @@ function drawPlayers(s) {
   }
   const chip = id => {
     const p = person(s, id), note = !p ? '' : p.id === s.host ? 'Host' : !p.online ? 'Offline' : p.noPhone ? 'No phone' : '';
-    if (!host) return el('div', called(s, id) + (note ? ` (${note.toLowerCase()})` : ''), 'plain');
-    const b = el('button', null, 'person'); b.append(el('span', called(s, id)), el('span', note));
+    if (!host) { const d = el('div', called(s, id) + (note ? ` (${note.toLowerCase()})` : ''), 'plain'); d.dataset.face = id; return d; }
+    const b = el('button', null, 'person'); b.dataset.face = id; b.append(el('span', called(s, id)), el('span', note));
     b.dataset.person = id; b.setAttribute('aria-pressed', moving === id);
     return b;
   };
@@ -129,7 +129,7 @@ function drawPlayers(s) {
     if (editing) { const duo = el('div', null, 'duo'); for (const team of t.teams) { const col = el('div'); col.append(...team.map(chip)); duo.append(col); } box.append(duo); }
     else t.teams.forEach((team, i) => {
       const row = el('div', null, `pair${live(s) && t.scores[i] > t.scores[1 - i] ? ' lead' : ''}`);
-      row.append(el('span', pairName(s, team)));
+      const pair = el('span', pairName(s, team)); pair.dataset.face = team.join(); row.append(pair);
       if (live(s)) row.append(el('b', t.scores[i]));
       box.append(row);
     });
